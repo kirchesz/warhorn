@@ -23,7 +23,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      # A fixed version, because each new one brings new lints. Raise it together
+      # with the one in release.yml.
+      - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+      - run: rustup default 1.100.0
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
