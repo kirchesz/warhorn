@@ -1,0 +1,20 @@
+[package]
+name = "warhorn_cli"
+description = "Checks and inspects Warband data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap.workspace = true
+warhorn_data.workspace = true
+warhorn_formats.workspace = true
+warhorn_script.workspace = true
+warhorn_terrain.workspace = true
+warhorn_vfs.workspace = true
+warhorn_world.workspace = true
+
+[lints]
+workspace = true

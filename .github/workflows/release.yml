@@ -1,0 +1,47 @@
+name: Release
+
+# A tag such as v0.1.0 builds the programs and makes a draft of a release.
+# A person reads the draft and publishes it. Started by hand, it only builds.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - name: The tag is the version of the programs
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $metadata = cargo metadata --format-version 1 --locked --no-deps | ConvertFrom-Json
+          $version = ($metadata.packages | Where-Object name -eq 'warhorn').version
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "The tag is $env:GITHUB_REF_NAME, but Cargo.toml says $version"
+          }
+      - run: cargo test --workspace --locked
+      - name: Build and pack
+        shell: pwsh
+        run: ./tools/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warhorn
+          path: |
+            dist/*.zip
+            dist/*.sha256
+      - name: Draft of the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist -File | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME $files --draft --prerelease --title "Warhorn $env:GITHUB_REF_NAME" --notes-file CHANGELOG.md

@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+warhorn_vfs = { path = "crates/warhorn_vfs" }
+warhorn_formats = { path = "crates/warhorn_formats" }
+warhorn_data = { path = "crates/warhorn_data" }
+warhorn_render = { path = "crates/warhorn_render" }
+warhorn_mission = { path = "crates/warhorn_mission" }
+warhorn_terrain = { path = "crates/warhorn_terrain" }
+warhorn_script = { path = "crates/warhorn_script" }
+warhorn_world = { path = "crates/warhorn_world" }
+warhorn_ui = { path = "crates/warhorn_ui" }
+warhorn_audio = { path = "crates/warhorn_audio" }
+# Pictures that say where armor shines.
+bevy = { version = "0.20.1", features = ["pbr_specular_textures"] }
+avian3d = { version = "0.8.0", default-features = false, features = ["3d", "parry-f32", "parallel"] }
+clap = { version = "4.6", features = ["derive"] }
+# The decoder that Bevy uses too.
+lewton = "0.10.2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Parsing hundreds of megabytes is painfully slow without optimization.
+[profile.dev]
+opt-level = 1
+
+# A campaign day is millions of script operations.
+[profile.dev.package.warhorn_script]
+opt-level = 3
+
+[profile.dev.package.warhorn_world]
+opt-level = 3
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false

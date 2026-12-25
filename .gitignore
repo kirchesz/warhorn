@@ -1,0 +1,13 @@
+/target
+/dist
+
+# Game files must never enter the repository (see docs/PLAN.md, section 1).
+*.brf
+*.sco
+*.dds
+*.fx
+*.fxo
+*.glsl
+*.smf
+*.bik
+*.sav
